@@ -1,0 +1,43 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+group = 'dev.oz'
+version = '0.1.0-SNAPSHOT'
+description = 'Gradle plugin for generating merged GraalVM reachability metadata'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
+    implementation 'org.ow2.asm:asm:9.7.1'
+
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+gradlePlugin {
+    plugins {
+        graalvmReachability {
+            id = 'dev.oz.graalvm-reachability'
+            implementationClass = 'dev.oz.graalvm.reachability.GraalvmReachabilityPlugin'
+            displayName = 'GraalVM Reachability Metadata Generator'
+            description = 'Generates merged reachability-metadata.json from curated dependency metadata'
+            tags.addAll('graalvm', 'native-image', 'spring-boot', 'reachability-metadata')
+        }
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
